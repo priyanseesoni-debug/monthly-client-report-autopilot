@@ -1,0 +1,52 @@
+[
+  {
+    "id": "bloomnest",
+    "name": "BloomNest",
+    "industry": "Home decor",
+    "goal": "Grow online sales and organic visibility",
+    "manager": "Aarav Shah",
+    "website": "bloomnest.example",
+    "currency": "INR",
+    "enabled": true
+  },
+  {
+    "id": "urbanbite",
+    "name": "UrbanBite",
+    "industry": "Food delivery",
+    "goal": "Increase online food orders",
+    "manager": "Aarav Shah",
+    "website": "urbanbite.example",
+    "currency": "INR",
+    "enabled": true
+  },
+  {
+    "id": "fitsphere",
+    "name": "FitSphere",
+    "industry": "Fitness & wellness",
+    "goal": "Win memberships more efficiently",
+    "manager": "Aarav Shah",
+    "website": "fitsphere.example",
+    "currency": "INR",
+    "enabled": true
+  },
+  {
+    "id": "techbridge",
+    "name": "TechBridge",
+    "industry": "B2B technology",
+    "goal": "Increase qualified enquiries",
+    "manager": "Aarav Shah",
+    "website": "techbridge.example",
+    "currency": "INR",
+    "enabled": true
+  },
+  {
+    "id": "glowcart",
+    "name": "GlowCart",
+    "industry": "Beauty & personal care",
+    "goal": "Improve advertising profitability",
+    "manager": "Aarav Shah",
+    "website": "glowcart.example",
+    "currency": "INR",
+    "enabled": true
+  }
+]
