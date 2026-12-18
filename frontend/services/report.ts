@@ -40,7 +40,7 @@ export function narrative(c:Client,s:Snapshot,notes:Note[],mode=''){
  const visible=notes.filter(n=>!n.internal&&!n.deleted&&!(mode==='Missing notes'&&n.required))
  line('Account manager updates',visible.map(n=>n.content).join('\n')||'No public updates this month.',[],visible.map(n=>n.id))
  line('Recommendations',win?'Review winning campaigns before testing a larger budget.':mixed?'Test a shorter enquiry form.':loss?'Compare acquisition costs by audience.':s.q[0].warning?'Validate event collection before evaluating demand.':'Review high-impression pages for opportunities to improve organic clicks.')
- line('Next month’s priorities',c.industry+' · '+c.goal)
+ line('Next month’s priorities',c.industry.replace('B2B','Business technology')+' · '+c.goal)
  return lines
 }
 export const extract=(s:string)=>s.match(/[+-]?[₹$€£#]?[+-]?\d+(?:,\d+)*(?:\.\d+)?(?:%|x| pp| percentage points)?/gi)??[]

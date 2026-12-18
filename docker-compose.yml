@@ -1,0 +1,38 @@
+services:
+  frontend:
+    build: ./frontend
+    ports: ["3000:3000"]
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: pilot
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes: ["records:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "pilot"]
+      interval: 4s
+      retries: 15
+  backend:
+    build: ./backend
+    environment: &db
+      DATABASE_URL: postgresql+psycopg://postgres@db/pilot
+    volumes: ["./seed:/seed"]
+    depends_on:
+      db: {condition: service_healthy}
+    command: sh -c "alembic upgrade head && python /seed/load.py --db && uvicorn app.main:app --host 0.0.0.0"
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 10
+  scheduler:
+    build: ./backend
+    environment: *db
+    depends_on:
+      backend: {condition: service_healthy}
+    command: python -m app.services.scheduler
+  pdf-renderer:
+    build: ./backend
+    command: uvicorn app.renderer:app --host 0.0.0.0
+volumes:
+  records:
