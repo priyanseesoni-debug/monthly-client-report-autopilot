@@ -24,7 +24,9 @@ for i,(name,industry,goal) in enumerate([
    key=[id,f"2025-{m+1:02}-{d:02}"]
    if i!=1 or m!=5 or d<=12:
     v=part(s)
+    if i==1 and m==5:v=400
     conv=part([220+m*40,400+m*20,200+m*21,201-m*6,530+m*8][i])
+    if i==1 and m==5:conv=part(413)
     rows["analytics"].append(key+[int(.8*v),v,int(.64*v),conv,conv+3,conv*1700,"INR","outage" if i==1 and m==5 else "ok"])
    clicks=part(2600+150*m if i==1 else int(s*.32))
    rows["search_console"].append(key+[clicks,clicks*23+d,round(11-m*.6+i+d*.02,2),"/","brand"])
