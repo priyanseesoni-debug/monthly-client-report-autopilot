@@ -195,3 +195,13 @@ For production, provision Railway PostgreSQL privately, run versioned migrations
 ## Limits
 
 Synthetic Google files, rule-based narrative and manual schedule simulation only. The first browser fetch requires all packaged files. Once loaded, demo faults can be injected separately. New clients have no live data. No upload endpoint, real model, client delivery, authentication or central persistence. Local storage is quota-limited and shared by tabs on one origin. Run one tab at a time. Print requests cannot confirm a saved file. Always use sample information.
+
+## Optional GA4 public sample sync
+
+Data Sources checks /api/analytics-sample on opening. A production Vercel function uses the deployment OIDC identity, Google Security Token Service and IAM Credentials to request short-lived BigQuery access. Configure the five GCP variables listed in .env.example for Production and redeploy. Use the actual provider ID and service account email. Never supply private keys or browser-visible tokens.
+
+Restrict the Google provider to the team issuer, allowed audience, exact Vercel project ID and production environment. Map the project ID and grant that principal set Workload Identity User on the service account. Grant that account BigQuery Job User on the query project. Enable the BigQuery, STS and IAM Credentials APIs. Keep preview identities excluded.
+
+The endpoint only serves three historical monthly aggregates from Google's public obfuscated ecommerce dataset (November 2020 to January 2021). It accepts no SQL or client data. A fixed job ID per UTC day avoids repeated scans, with a 2 GiB maximum billed per job. API calls consume quota. Successful responses can be cached for 15 minutes. Sync rechecks the day's result. The date shown is the server check time. This is separate from live GA4 property access, client reporting, and scheduled jobs.
+
+After production deployment open Data Sources and check for “BigQuery · Checked” and three rows. For December 2020 the original query returned 131,836 session starts. Confirm the job in BigQuery job history under the service account. If configuration, authorization or validation fails the UI preserves the current table and shows a diagnostic. Local and preview builds use the saved results or a CSV import.
