@@ -1,3 +1,4 @@
+import { Questions } from "./report-tools";
 import { useState } from "react";
 import { Printer, ShieldCheck, ChartNoAxesCombined } from "lucide-react";
 import { Badge, Dialog, Heading, type Context } from "./common";
@@ -194,6 +195,7 @@ export function Review({
           </section>
         )}
       </div>
+      {preview && <Questions key={r.id} client={c.name} period={r.p} snapshot={s} />}
       <section className={"paper " + (!r.approval || dirty ? "draft" : "")}>
         <div className="between brand">
           <strong className="row">
