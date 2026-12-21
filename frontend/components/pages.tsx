@@ -1,3 +1,4 @@
+import { ClientImport } from "./client-import";
 import { SampleTable } from "./sample-table";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -282,7 +283,7 @@ export function Clients(ctx: Context & { id?: string }) {
                 </label>
               ),
             )}
-            <p>New accounts start without source data.</p>
+            <p>After saving, open Sources to import monthly CSVs.</p>
             <B variant="default">Save client</B>
           </form>
         </Dialog>
@@ -290,7 +291,7 @@ export function Clients(ctx: Context & { id?: string }) {
     </>
   );
 }
-export function Sources({ db, data, id, update }: Context & { id?: string }) {
+export function Sources({ db, data, id, update, start, busy }: Context & { id?: string }) {
   const [value, set] = useState(id || db.clients[0].id),
     c = db.clients.find((x) => x.id === value) || db.clients[0],
     rows = subset(data, c, db.p);
@@ -298,7 +299,7 @@ export function Sources({ db, data, id, update }: Context & { id?: string }) {
     <>
       <Heading
         title="Data Sources"
-        sub={"Simulated connectors · Last sync " + date(db.sync)}
+        sub={"Local sources · Last sync " + date(db.sync)}
       >
         <Selector db={db} value={value} set={set} />
         <B
@@ -310,7 +311,8 @@ export function Sources({ db, data, id, update }: Context & { id?: string }) {
           Simulate sync
         </B>
       </Heading>
-      <section key={c.id+db.p}><SampleTable /></section>
+      <ClientImport key={c.id+db.p} {...{c,db,data,update,start,busy}} />
+      <section><SampleTable /></section>
       {snapshot(data, c, db.p).q.map((q, i) => (
         <section key={i}>
           <div className="between">

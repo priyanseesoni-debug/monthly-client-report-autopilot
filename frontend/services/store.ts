@@ -32,6 +32,7 @@ export function save(db: Store) {
   localStorage.setItem(slot, JSON.stringify(db));
 }
 export async function load(reset = false) {
+  if (reset) localStorage.removeItem("reportpilot-bq");
   const raw = !reset && localStorage.getItem(slot),
     cache = !reset && localStorage.getItem("daily-v1");
   if (raw && cache) {

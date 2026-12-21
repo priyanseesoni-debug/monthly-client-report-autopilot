@@ -206,7 +206,7 @@ export function Review({
         </div>
         <h1>{c.name}</h1>
         <p>
-          {month(r.p)} · Synthetic data {r.approval ? "" : "· UNAPPROVED DRAFT"}
+          {month(r.p)} · {s.q.some(q=>q.imported) ? "Includes client CSV data" : "Synthetic data"} {r.approval ? "" : "· UNAPPROVED DRAFT"}
         </p>
         {s.q.map(
           (q, i) =>
@@ -341,7 +341,7 @@ export function Review({
         </div>
         <hr />
         <small>
-          {db.agency} · {c.name} · {month(r.p)} · Synthetic performance data · v
+          {db.agency} · {c.name} · {month(r.p)} · {s.q.some(q=>q.imported) ? "Includes client CSV data" : "Synthetic data"} · v
           {r.v}
         </small>
       </section>
