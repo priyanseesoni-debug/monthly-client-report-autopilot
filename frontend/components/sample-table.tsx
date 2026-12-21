@@ -142,6 +142,7 @@ export function SampleTable() {
         </p>
         <input
           aria-label="BigQuery results CSV"
+          key={attempt}
           disabled={busy}
           type="file"
           accept=".csv,text/csv"

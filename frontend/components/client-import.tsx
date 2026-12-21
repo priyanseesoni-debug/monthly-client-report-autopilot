@@ -19,7 +19,7 @@ export function ClientImport({
   const [error, fail] = useState("");
   const [reading, read] = useState(false);
   const [version, reset] = useState(0);
-  const existing = subset(data, c, p);
+  const existing: Data = subset(data, c, p);
   const staged = pending.some((r) => r?.length);
   async function choose(file: File | undefined, i: number) {
     fail("");
