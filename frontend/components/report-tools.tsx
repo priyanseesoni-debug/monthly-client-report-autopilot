@@ -1,3 +1,4 @@
+import { SampleTable } from "./sample-table";
 import { useState } from "react";
 import { Button as B } from "./ui/button";
 import { answer } from "../services/questions";
@@ -40,6 +41,7 @@ export function AnalyticsDemo({period, client, snapshot}:{
 }) {
   const [values,setValues]=useState<Record<string,string>>({});
   return <section>
+    <SampleTable />
     <details>
       <summary>Google Analytics demo account · Manual comparison</summary>
       <p>Open the <a className="underline text-blue-700" href="https://support.google.com/analytics/answer/6367342?hl=en" target="_blank" rel="noopener noreferrer">official Google demo account page ↗</a>. Select Google Merchandise Store, sign in with Google there, and choose {month(period)} in Traffic acquisition.</p>
