@@ -15,6 +15,16 @@ const query = `SELECT
 
 const messages = {
   config: "Automatic sync requires the five production GCP settings.",
+  missingToken:
+    "Vercel did not supply a deployment token. Check project OIDC settings.",
+  target:
+    "Google could not resolve the workload provider. Check the project number, pool ID and provider ID.",
+  condition:
+    "Google rejected the provider attribute condition. Check the production environment and Vercel project ID.",
+  audience:
+    "The token audience does not match the Google provider’s allowed audiences.",
+  issuer: "Google rejected the token issuer. Check the team issuer URL.",
+  disabled: "Check that the Google Security Token Service API is enabled.",
   oidc: "Check Vercel OIDC and the Google provider’s issuer, audience and production condition.",
   iam: "Check the service account email, Workload Identity User binding and IAM Credentials API.",
   query: "Check BigQuery Job User, API availability and query quota.",
@@ -45,11 +55,11 @@ async function retrieve() {
     throw new SyncError("config");
   const audience =
     "//iam.googleapis.com/projects/" +
-    number +
+    number.trim() +
     "/locations/global/workloadIdentityPools/" +
-    pool +
+    pool.trim() +
     "/providers/" +
-    provider;
+    provider.trim();
   const scope = "https://www.googleapis.com/auth/cloud-platform";
   const signal = AbortSignal.timeout(24000);
   async function request(
@@ -66,39 +76,65 @@ async function retrieve() {
         redirect: "error",
         signal,
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type":
+            body instanceof URLSearchParams
+              ? "application/x-www-form-urlencoded"
+              : "application/json",
           ...(token ? { Authorization: "Bearer " + token } : {}),
         },
-        body: body ? JSON.stringify(body) : undefined,
+        body:
+          body instanceof URLSearchParams
+            ? body
+            : body
+              ? JSON.stringify(body)
+              : undefined,
       });
       if (allowed.includes(res.status)) return null;
+      if (!res.ok && stage === "oidc") {
+        // Classify failures locally. Never expose Google's response or Vercel credentials.
+        const failure = await res.json();
+        const description = String(failure?.error_description ?? "");
+        if (/attribute condition/i.test(description))
+          throw new SyncError("condition");
+        if (failure?.error === "invalid_target") throw new SyncError("target");
+        if (/audience|\baud\b/i.test(description))
+          throw new SyncError("audience");
+        if (/issuer|\biss\b/i.test(description)) throw new SyncError("issuer");
+        if (
+          failure?.error?.details?.some(
+            (x: { reason?: string }) => x.reason === "SERVICE_DISABLED",
+          )
+        )
+          throw new SyncError("disabled");
+      }
       if (!res.ok) throw new SyncError(stage);
       return await res.json();
-    } catch {
+    } catch (error) {
+      if (error instanceof SyncError) throw error;
       throw new SyncError(stage);
     }
   }
   const jwt = await getVercelOidcToken().catch(() => {
-    throw new SyncError("oidc");
+    throw new SyncError("missingToken");
   });
-  if (!jwt) throw new SyncError("oidc");
+  if (!jwt) throw new SyncError("missingToken");
   const exchange = await request(
     "https://sts.googleapis.com/v1/token",
     "oidc",
     undefined,
-    {
+    new URLSearchParams({
       audience,
       scope,
-      grantType: "urn:ietf:params:oauth:grant-type:token-exchange",
-      requestedTokenType: "urn:ietf:params:oauth:token-type:access_token",
-      subjectTokenType: "urn:ietf:params:oauth:token-type:jwt",
-      subjectToken: jwt,
-    },
+      grant_type: "urn:ietf:params:oauth:grant-type:token-exchange",
+      requested_token_type: "urn:ietf:params:oauth:token-type:access_token",
+      subject_token_type: "urn:ietf:params:oauth:token-type:jwt",
+      subject_token: jwt,
+    }),
   );
   if (!exchange?.access_token) throw new SyncError("oidc");
   const auth = await request(
     "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/" +
-      encodeURIComponent(email) +
+      encodeURIComponent(email.trim()) +
       ":generateAccessToken",
     "iam",
     exchange.access_token,
@@ -107,7 +143,7 @@ async function retrieve() {
   if (!auth?.accessToken) throw new SyncError("iam");
   const base =
     "https://bigquery.googleapis.com/bigquery/v2/projects/" +
-    encodeURIComponent(project);
+    encodeURIComponent(project.trim());
   const jobId =
     "reportpilot_ga4_v1_" +
     new Date().toISOString().slice(0, 10).replaceAll("-", "");

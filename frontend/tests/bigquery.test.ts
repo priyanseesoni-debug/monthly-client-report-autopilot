@@ -48,7 +48,10 @@ test("exchange, impersonation and fixed query never expose credentials", async (
   expect(sampleRows(data.csv)).toEqual(sampleRows(sampleCsv));
   expect(JSON.stringify(data)).not.toMatch(/secret|test-jwt/);
   const calls = mock.mock.calls;
-  expect(JSON.parse(String(calls[0][1].body)).audience).toContain(
+  const params = new URLSearchParams(String(calls[0][1].body));
+  expect(params.get("subject_token")).toBe("test-jwt");
+  expect(params.get("grant_type")).toContain("token-exchange");
+  expect(params.get("audience")).toContain(
     "/projects/123/locations/global/workloadIdentityPools/test-pool/providers/test-provider",
   );
   expect(calls[1][0]).toContain("generateAccessToken");
@@ -74,4 +77,21 @@ test("safe IAM failures", async () => {
   const response = await GET();
   expect(response.status).toBe(503);
   expect(await response.text()).not.toContain("private diagnostic");
+});
+
+test("condition errors are actionable and never reflect the provider payload", async () => {
+  const mock = setup();
+  mock.mockResolvedValueOnce(
+    Response.json(
+      {
+        error: "invalid_grant",
+        error_description: "rejected by attribute condition private diagnostic",
+      },
+      { status: 400 },
+    ),
+  );
+  const response = await GET();
+  const message = await response.text();
+  expect(message).toContain("attribute condition");
+  expect(message).not.toContain("private diagnostic");
 });
