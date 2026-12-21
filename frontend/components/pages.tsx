@@ -1,4 +1,4 @@
-import { AnalyticsDemo } from "./report-tools";
+import { SampleTable } from "./sample-table";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -310,7 +310,7 @@ export function Sources({ db, data, id, update }: Context & { id?: string }) {
           Simulate sync
         </B>
       </Heading>
-      <AnalyticsDemo key={c.id+db.p} client={c.name} period={db.p} snapshot={snapshot(data,c,db.p)} />
+      <section key={c.id+db.p}><SampleTable /></section>
       {snapshot(data, c, db.p).q.map((q, i) => (
         <section key={i}>
           <div className="between">
