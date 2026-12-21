@@ -5,7 +5,7 @@ import { month } from "../services/data";
 export function SampleTable() {
   const [rows, setRows] = useState(() => sampleRows(sampleCsv));
   const [error, setError] = useState("");
-  const [imported, setImported] = useState(false);
+  const [imported, setImported] = useState("");
   const [busy, setBusy] = useState(true);
   const [attempt, retry] = useState(0);
   const [checked, setChecked] = useState("");
@@ -14,6 +14,15 @@ export function SampleTable() {
     const ctrl = new AbortController();
     async function sync() {
       try {
+        if (!attempt) {
+          const saved = localStorage.getItem("reportpilot-bq");
+          if (saved) {
+            const { csv, name } = JSON.parse(saved);
+            setRows(sampleRows(csv));
+            setImported(name);
+            return;
+          }
+        }
         const response = await fetch("/api/analytics-sample", {
           signal: ctrl.signal,
         });
@@ -26,7 +35,8 @@ export function SampleTable() {
         const result = sampleRows(data.csv);
         setRows(result);
         setChecked(new Date(data.checkedAt).toLocaleString());
-        setImported(false);
+        localStorage.removeItem("reportpilot-bq");
+        setImported("");
         notice("");
         setError("");
       } catch {
@@ -44,7 +54,7 @@ export function SampleTable() {
       <h2>Google Analytics 4 · BigQuery sample</h2>
       <p>
         {imported
-          ? "Imported CSV"
+          ? "Imported CSV · " + imported
           : checked
             ? "BigQuery · Checked " + checked
             : "Saved query results"}{" "}
@@ -118,7 +128,17 @@ export function SampleTable() {
         <summary>Import BigQuery results</summary>
         <p>
           In BigQuery use Save results → CSV (local file). Choose the
-          three-month export here. Changes last until you leave this view.
+          three-month export here. Saved in this browser until the next
+          successful sync or demo reset.{" "}
+          <a
+            className="underline"
+            download="bigquery-sample.csv"
+            href={
+              "data:text/csv;charset=utf-8," + encodeURIComponent(sampleCsv)
+            }
+          >
+            Download sample CSV
+          </a>
         </p>
         <input
           aria-label="BigQuery results CSV"
@@ -128,29 +148,40 @@ export function SampleTable() {
           onChange={async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            e.target.value = "";
+            setBusy(true);
             try {
               if (file.size > 16384)
                 throw Error("Select the small three-row CSV export.");
-              const result = sampleRows(await file.text());
+              const csv = await file.text();
+              const result = sampleRows(csv);
+              localStorage.setItem(
+                "reportpilot-bq",
+                JSON.stringify({ csv, name: file.name }),
+              );
               setRows(result);
-              setImported(true);
+              setImported(file.name);
               notice("");
               setError("");
             } catch (err) {
               setError(
                 err instanceof Error ? err.message : "Unable to read file.",
               );
+            } finally {
+              setBusy(false);
             }
           }}
         />
+        {imported && (
+          <p role="status">
+            Loaded 3 months from {imported}. See the table above.
+          </p>
+        )}
         {error && (
           <p role="alert" className="bad">
             {error} Previous table retained.
           </p>
         )}
       </details>
-      <hr />
     </>
   );
 }

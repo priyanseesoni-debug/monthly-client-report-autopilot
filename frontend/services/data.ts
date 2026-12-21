@@ -108,6 +108,7 @@ export function validate(
   return {
     valid,
     quality: {
+      imported: valid.some(row => row.origin === "Client CSV"),
       expected,
       missing,
       duplicates,
